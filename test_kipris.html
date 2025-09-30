@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIPRIS API 테스트</title>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .api-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>KIPRIS API 테스트</h1>
+        
+        <div class="api-info">
+            <h3>🔑 API 정보</h3>
+            <p><strong>API 키:</strong> UTrkJiNOXnIxtn4OO/fF73LV4WsvRgNxzy4lfTOtfKg=</p>
+            <p><strong>서비스:</strong> KIPRIS (한국특허정보원) Open API</p>
+            <p><strong>기능:</strong> 특허 검색, 키워드 생성, IPC 분류, 특허 분석</p>
+        </div>
+        
+        <div class="test-section">
+            <h2>1. API 연결 테스트</h2>
+            <p>KIPRIS API 서버와의 기본 연결을 테스트합니다.</p>
+            <button onclick="testConnection()">연결 테스트</button>
+            <div id="connectionResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. 특허 검색 테스트</h2>
+            <input type="text" id="searchQuery" placeholder="검색할 키워드를 입력하세요" value="반도체">
+            <button onclick="testPatentSearch()">특허 검색</button>
+            <div id="searchResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. 키워드 생성 테스트</h2>
+            <p>AI 기반 음성 인식 시스템에 대한 키워드를 생성해보겠습니다.</p>
+            <button onclick="testKeywordGeneration()">키워드 생성</button>
+            <div id="keywordResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>4. 특허 분석 테스트</h2>
+            <p>특허 정보를 분석하여 관련성을 평가해보겠습니다.</p>
+            <button onclick="testPatentAnalysis()">특허 분석</button>
+            <div id="analysisResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>5. 요약 보고서 생성 테스트</h2>
+            <p>분석 결과를 바탕으로 요약 보고서를 생성해보겠습니다.</p>
+            <button onclick="testSummaryGeneration()">요약 생성</button>
+            <div id="summaryResult" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="js/kipris.js"></script>
+    <script>
+        const kipris = new KiprisAPI();
+
+        async function testConnection() {
+            const resultDiv = document.getElementById('connectionResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'KIPRIS API 연결을 테스트하고 있습니다...';
+
+            try {
+                // 간단한 IPC 검색으로 연결 테스트
+                const result = await kipris.searchIPC('G06N');
+                
+                if (result) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = '✅ KIPRIS API 연결 성공!\n\n응답 데이터:\n' + JSON.stringify(result, null, 2);
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = '❌ API 응답이 비어있습니다.';
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ 연결 실패: ' + error.message;
+            }
+        }
+
+        async function testPatentSearch() {
+            const resultDiv = document.getElementById('searchResult');
+            const query = document.getElementById('searchQuery').value;
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = `"${query}"로 특허를 검색하고 있습니다...`;
+
+            try {
+                const result = await kipris.searchPatents(query, { perPage: 5 });
+                
+                if (result && result.data) {
+                    resultDiv.className = 'result success';
+                    let output = `✅ 특허 검색 완료!\n\n`;
+                    output += `검색어: ${query}\n`;
+                    output += `검색 결과: ${result.data.length}건\n\n`;
+                    
+                    result.data.forEach((patent, index) => {
+                        output += `${index + 1}. ${patent.title || '제목 없음'}\n`;
+                        output += `   출원인: ${patent.applicant || 'N/A'}\n`;
+                        output += `   출원번호: ${patent.applicationNumber || 'N/A'}\n`;
+                        output += `   출원년도: ${patent.applicationDate || 'N/A'}\n\n`;
+                    });
+                    
+                    resultDiv.textContent = output;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = '❌ 검색 결과가 없습니다.';
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ 검색 실패: ' + error.message;
+            }
+        }
+
+        async function testKeywordGeneration() {
+            const resultDiv = document.getElementById('keywordResult');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = '키워드를 생성하고 있습니다...';
+
+            try {
+                const inventionData = {
+                    title: 'AI 기반 음성 인식 시스템',
+                    field: '인공지능, 음성처리',
+                    description: '딥러닝 기술을 활용한 실시간 음성 인식 및 자연어 처리 시스템',
+                    purpose: 'patentability'
+                };
+
+                const result = await kipris.generateKeywordsAndIPC(inventionData);
+                
+                let output = '✅ 키워드 생성 완료!\n\n';
+                output += '생성된 키워드:\n';
+                result.keywords.forEach((keyword, index) => {
+                    output += `${index + 1}. ${keyword}\n`;
+                });
+                
+                output += '\n제안된 IPC 분류:\n';
+                result.ipcCodes.forEach((ipc, index) => {
+                    output += `${index + 1}. ${ipc}\n`;
+                });
+
+                resultDiv.className = 'result success';
+                resultDiv.textContent = output;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ 키워드 생성 실패: ' + error.message;
+            }
+        }
+
+        async function testPatentAnalysis() {
+            const resultDiv = document.getElementById('analysisResult');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = '특허를 분석하고 있습니다...';
+
+            try {
+                const clippingText = `
+제목: AI 기반 음성 인식 방법
+출원인: Samsung Electronics
+출원번호: KR1020230012345
+출원년도: 2023
+IPC: G10L15/16
+
+제목: 딥러닝 음성 처리 시스템
+출원인: LG Electronics
+출원번호: KR1020220098765
+출원년도: 2022
+IPC: G10L15/28
+                `;
+
+                const inventionData = {
+                    title: 'AI 기반 음성 인식 시스템',
+                    field: '인공지능, 음성처리',
+                    description: '딥러닝 기술을 활용한 실시간 음성 인식 및 자연어 처리 시스템',
+                    purpose: 'patentability'
+                };
+
+                const result = await kipris.analyzeSearchResults(clippingText, inventionData);
+                
+                let output = '✅ 특허 분석 완료!\n\n';
+                output += `분석된 특허: ${result.patents.length}건\n\n`;
+                
+                result.patents.forEach((patent, index) => {
+                    output += `${index + 1}. ${patent.title}\n`;
+                    output += `   출원인: ${patent.applicant}\n`;
+                    output += `   출원년도: ${patent.year}\n`;
+                    output += `   IPC: ${patent.ipc}\n`;
+                    output += `   관련성 점수: ${patent.score.toFixed(1)}점\n`;
+                    output += `   AI 코멘트: ${patent.comment}\n\n`;
+                });
+
+                resultDiv.className = 'result success';
+                resultDiv.textContent = output;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ 특허 분석 실패: ' + error.message;
+            }
+        }
+
+        async function testSummaryGeneration() {
+            const resultDiv = document.getElementById('summaryResult');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = '요약 보고서를 생성하고 있습니다...';
+
+            try {
+                const inventionData = {
+                    title: 'AI 기반 음성 인식 시스템',
+                    field: '인공지능, 음성처리',
+                    description: '딥러닝 기술을 활용한 실시간 음성 인식 및 자연어 처리 시스템',
+                    purpose: 'patentability'
+                };
+
+                const searchResults = [
+                    {
+                        title: 'AI 기반 음성 인식 방법',
+                        applicant: 'Samsung Electronics',
+                        year: '2023',
+                        score: 95.2
+                    },
+                    {
+                        title: '딥러닝 음성 처리 시스템',
+                        applicant: 'LG Electronics',
+                        year: '2022',
+                        score: 88.7
+                    }
+                ];
+
+                const result = await kipris.generateSummary(inventionData, searchResults);
+                
+                resultDiv.className = 'result success';
+                resultDiv.textContent = '✅ 요약 보고서 생성 완료!\n\n' + result;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ 요약 생성 실패: ' + error.message;
+            }
+        }
+
+        // 페이지 로드 시 자동으로 연결 테스트
+        window.addEventListener('load', () => {
+            testConnection();
+        });
+    </script>
+</body>
+</html>

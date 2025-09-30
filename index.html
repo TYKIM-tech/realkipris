@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>특허 선행조사 자동화 도구</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 상단 진행바 -->
+        <header class="progress-header">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-steps">
+                    <div class="step active" data-step="1">
+                        <i class="fas fa-bullseye"></i>
+                        <span>목표정의</span>
+                    </div>
+                    <div class="step" data-step="2">
+                        <i class="fas fa-key"></i>
+                        <span>키워드·IPC</span>
+                    </div>
+                    <div class="step" data-step="3">
+                        <i class="fas fa-search"></i>
+                        <span>검색링크</span>
+                    </div>
+                    <div class="step" data-step="4">
+                        <i class="fas fa-filter"></i>
+                        <span>필터·랭킹</span>
+                    </div>
+                    <div class="step" data-step="5">
+                        <i class="fas fa-file-export"></i>
+                        <span>요약·내보내기</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- 좌측 단계 네비게이션 -->
+            <aside class="sidebar">
+                <div class="step-nav">
+                    <h3>진행 단계</h3>
+                    <ul class="step-list">
+                        <li class="step-item active" data-step="1">
+                            <i class="fas fa-bullseye"></i>
+                            <span>1. 목표정의</span>
+                            <small>발명의 목적과 범위 설정</small>
+                        </li>
+                        <li class="step-item" data-step="2">
+                            <i class="fas fa-key"></i>
+                            <span>2. 키워드·IPC 도출</span>
+                            <small>검색용 키워드와 분류코드 생성</small>
+                        </li>
+                        <li class="step-item" data-step="3">
+                            <i class="fas fa-search"></i>
+                            <span>3. 검색링크 생성</span>
+                            <small>각 검색 도구별 링크 생성</small>
+                        </li>
+                        <li class="step-item" data-step="4">
+                            <i class="fas fa-filter"></i>
+                            <span>4. 필터·랭킹</span>
+                            <small>결과 분석 및 우선순위 설정</small>
+                        </li>
+                        <li class="step-item" data-step="5">
+                            <i class="fas fa-file-export"></i>
+                            <span>5. 요약·내보내기</span>
+                            <small>최종 보고서 생성 및 다운로드</small>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- 중앙 메인 컨텐츠 -->
+            <main class="content-area">
+                <div class="step-content" id="step1">
+                    <div class="step-header">
+                        <h2><i class="fas fa-bullseye"></i> 1단계: 목표정의</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="window.app.ui.showHelp(1)">
+                            <i class="fas fa-question-circle"></i> 도움말
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <label for="inventionTitle">발명 제목</label>
+                        <input type="text" id="inventionTitle" placeholder="발명의 제목을 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label for="inventionDescription">발명 개요</label>
+                        <textarea id="inventionDescription" rows="6" placeholder="발명의 기술적 내용, 해결하고자 하는 문제, 기술적 효과 등을 상세히 설명해주세요"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="inventionField">기술 분야</label>
+                        <input type="text" id="inventionField" placeholder="예: 인공지능, 바이오테크놀로지, 반도체 등">
+                    </div>
+                    <div class="form-group">
+                        <label for="searchPurpose">조사 목적</label>
+                        <select id="searchPurpose">
+                            <option value="">선택하세요</option>
+                            <option value="patentability">특허성 조사</option>
+                            <option value="freedom">자유실시권 조사</option>
+                            <option value="invalidity">무효성 조사</option>
+                            <option value="landscape">기술동향 분석</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="targetCountries">대상 국가</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" value="KR"> 한국</label>
+                            <label><input type="checkbox" value="US"> 미국</label>
+                            <label><input type="checkbox" value="JP"> 일본</label>
+                            <label><input type="checkbox" value="EP"> 유럽</label>
+                            <label><input type="checkbox" value="CN"> 중국</label>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="window.app.nextStep()">다음 단계</button>
+                    </div>
+                </div>
+
+                <div class="step-content hidden" id="step2">
+                    <div class="step-header">
+                        <h2><i class="fas fa-key"></i> 2단계: 키워드·IPC 도출</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="window.app.ui.showHelp(2)">
+                            <i class="fas fa-question-circle"></i> 도움말
+                        </button>
+                    </div>
+                    <div class="api-key-section">
+                        <div class="form-group">
+                            <label for="kiprisApiKey">KIPRIS API 키</label>
+                            <input type="password" id="kiprisApiKey" placeholder="KIPRIS에서 발급받은 API 키를 입력하세요" value="UTrkJiNOXnIxtn4OO/fF73LV4WsvRgNxzy4lfTOtfKg=">
+                            <small>API 키는 브라우저에만 저장되며 서버로 전송되지 않습니다.</small>
+                        </div>
+                        <button class="btn btn-secondary" onclick="window.app.saveApiKey()">API 키 저장</button>
+                    </div>
+                    
+                    <div class="generation-section">
+                        <button class="btn btn-primary" onclick="window.app.generateKeywords()" id="generateBtn">
+                            <i class="fas fa-magic"></i> 키워드 및 IPC 생성
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.app.searchRealPatents(document.getElementById('inventionTitle').value)" id="searchBtn">
+                            <i class="fas fa-search"></i> 실제 특허 검색
+                        </button>
+                        <button class="btn btn-outline" onclick="window.app.useSampleData()" id="sampleBtn">
+                            <i class="fas fa-database"></i> 샘플 데이터 사용
+                        </button>
+                        <div class="loading" id="loading2" style="display: none;">
+                            <i class="fas fa-spinner fa-spin"></i> KIPRIS API가 키워드를 생성하고 있습니다...
+                        </div>
+                    </div>
+
+                    <div class="results-section" id="keywordsResults" style="display: none;">
+                        <div class="result-group">
+                            <h3>생성된 키워드</h3>
+                            <div class="keyword-list" id="keywordList"></div>
+                        </div>
+                        <div class="result-group">
+                            <h3>제안된 IPC 분류</h3>
+                            <div class="ipc-list" id="ipcList"></div>
+                        </div>
+                        <div class="button-group">
+                            <button class="btn btn-primary" onclick="window.app.nextStep()">다음 단계</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-content hidden" id="step3">
+                    <div class="step-header">
+                        <h2><i class="fas fa-search"></i> 3단계: 검색링크 생성</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="window.app.ui.showHelp(3)">
+                            <i class="fas fa-question-circle"></i> 도움말
+                        </button>
+                    </div>
+                    <div class="search-tools">
+                        <h3>검색 도구별 링크</h3>
+                        <div class="tool-links" id="toolLinks"></div>
+                    </div>
+                    <div class="clipping-section">
+                        <h3>실제 특허 검색</h3>
+                        <div class="search-input-group">
+                            <input type="text" id="realSearchQuery" placeholder="검색할 키워드를 입력하세요 (예: 반도체, AI, 음성인식)" style="width: 70%; margin-right: 10px;">
+                            <button class="btn btn-primary" onclick="window.app.searchRealPatents(document.getElementById('realSearchQuery').value)">
+                                <i class="fas fa-search"></i> KIPRIS 검색
+                            </button>
+                        </div>
+                        <p><small>KIPRIS API를 통해 실제 특허 데이터를 검색합니다.</small></p>
+                    </div>
+                    
+                    <div class="clipping-section">
+                        <h3>검색 결과 클리핑</h3>
+                        <p>각 검색 도구에서 찾은 특허 정보를 아래에 붙여넣으세요.</p>
+                        <textarea id="clippingArea" rows="10" placeholder="특허 제목, 출원인, 출원번호, 공개번호 등을 복사해서 붙여넣으세요..."></textarea>
+                        <button class="btn btn-primary" onclick="window.app.analyzeClipping()">
+                            <i class="fas fa-analyze"></i> 결과 분석
+                        </button>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="window.app.nextStep()">다음 단계</button>
+                    </div>
+                </div>
+
+                <div class="step-content hidden" id="step4">
+                    <div class="step-header">
+                        <h2><i class="fas fa-filter"></i> 4단계: 필터·랭킹·스크리닝</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="window.app.ui.showHelp(4)">
+                            <i class="fas fa-question-circle"></i> 도움말
+                        </button>
+                    </div>
+                    <div class="filter-section">
+                        <h3>필터 설정</h3>
+                        <div class="filter-controls">
+                            <div class="form-group">
+                                <label for="yearRange">출원년도 범위</label>
+                                <div class="range-input">
+                                    <input type="number" id="yearFrom" placeholder="시작년도" min="1990" max="2024">
+                                    <span>~</span>
+                                    <input type="number" id="yearTo" placeholder="종료년도" min="1990" max="2024">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="applicantFilter">출원인 필터</label>
+                                <input type="text" id="applicantFilter" placeholder="출원인명으로 필터링">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="window.app.applyFilters()">
+                            <i class="fas fa-filter"></i> 필터 적용
+                        </button>
+                    </div>
+                    
+                    <div class="ranking-section">
+                        <h3>랭킹 설정</h3>
+                        <div class="weight-controls">
+                            <div class="weight-item">
+                                <label>연도 가중치</label>
+                                <input type="range" id="yearWeight" min="0" max="100" value="30">
+                                <span id="yearWeightValue">30%</span>
+                            </div>
+                            <div class="weight-item">
+                                <label>키워드 매칭</label>
+                                <input type="range" id="keywordWeight" min="0" max="100" value="40">
+                                <span id="keywordWeightValue">40%</span>
+                            </div>
+                            <div class="weight-item">
+                                <label>IPC 적합도</label>
+                                <input type="range" id="ipcWeight" min="0" max="100" value="30">
+                                <span id="ipcWeightValue">30%</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="window.app.recalculateRanking()">
+                            <i class="fas fa-calculator"></i> 랭킹 재계산
+                        </button>
+                    </div>
+
+                    <div class="results-table">
+                        <h3>분석 결과</h3>
+                        <div class="table-container">
+                            <table id="resultsTable">
+                                <thead>
+                                    <tr>
+                                        <th>순위</th>
+                                        <th>제목</th>
+                                        <th>출원인</th>
+                                        <th>출원년도</th>
+                                        <th>IPC</th>
+                                        <th>점수</th>
+                                        <th>AI 코멘트</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="window.app.nextStep()">다음 단계</button>
+                    </div>
+                </div>
+
+                <div class="step-content hidden" id="step5">
+                    <div class="step-header">
+                        <h2><i class="fas fa-file-export"></i> 5단계: 요약·내보내기</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="window.app.ui.showHelp(5)">
+                            <i class="fas fa-question-circle"></i> 도움말
+                        </button>
+                    </div>
+                    <div class="summary-section">
+                        <h3>조사 결과 요약</h3>
+                        <div class="summary-content" id="summaryContent">
+                            <p>분석된 특허 정보를 바탕으로 요약을 생성합니다.</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="window.app.generateSummary()">
+                            <i class="fas fa-file-alt"></i> 요약 생성
+                        </button>
+                    </div>
+
+                    <div class="export-section">
+                        <h3>내보내기</h3>
+                        <div class="export-options">
+                            <button class="btn btn-primary" onclick="window.app.exportToCSV()">
+                                <i class="fas fa-file-csv"></i> CSV 다운로드
+                            </button>
+                            <button class="btn btn-primary" onclick="window.app.exportToJSON()">
+                                <i class="fas fa-file-code"></i> JSON 다운로드
+                            </button>
+                            <button class="btn btn-primary" onclick="window.app.exportToMarkdown()">
+                                <i class="fas fa-file-alt"></i> 보고서 생성
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="report-section" id="reportSection" style="display: none;">
+                        <h3>생성된 보고서</h3>
+                        <div class="report-content" id="reportContent"></div>
+                        <div class="report-actions">
+                            <button class="btn btn-secondary" onclick="window.app.printReport()">
+                                <i class="fas fa-print"></i> 인쇄
+                            </button>
+                            <button class="btn btn-secondary" onclick="window.app.copyReport()">
+                                <i class="fas fa-copy"></i> 복사
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- 우측 결과 패널 -->
+            <aside class="results-panel">
+                <div class="panel-header">
+                    <h3>진행 상황</h3>
+                </div>
+                <div class="panel-content">
+                    <div class="status-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>목표정의 완료</span>
+                    </div>
+                    <div class="status-item pending">
+                        <i class="fas fa-clock"></i>
+                        <span>키워드 생성 대기</span>
+                    </div>
+                    <div class="status-item pending">
+                        <i class="fas fa-clock"></i>
+                        <span>검색링크 생성 대기</span>
+                    </div>
+                    <div class="status-item pending">
+                        <i class="fas fa-clock"></i>
+                        <span>필터·랭킹 대기</span>
+                    </div>
+                    <div class="status-item pending">
+                        <i class="fas fa-clock"></i>
+                        <span>요약·내보내기 대기</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 로딩 오버레이 -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>처리 중입니다...</p>
+        </div>
+    </div>
+
+    <!-- 모달 -->
+    <div id="modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="js/kipris.js"></script>
+    <script src="js/ai-fallback.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
